@@ -5,6 +5,7 @@ import { loginSchema, signUpSchema, evalTokenSchema, cityCoordinates } from './d
 import { hashBearerToken, hashPassword, newBearerToken, verifyPassword } from './domain/security.js';
 import { requireAuth } from './api/auth.js';
 import { ApiError } from './api/errors.js';
+import { createCommerceRouter } from './api/commerce.js';
 
 interface AppOptions {
   prisma: PrismaClient;
@@ -164,6 +165,8 @@ export function createApp({ prisma, tokenSecret }: AppOptions) {
     }
     response.json(user);
   });
+
+  app.use('/api', createCommerceRouter(prisma, tokenSecret));
 
   const errorHandler: ErrorRequestHandler = (error: unknown, _request, response, _next) => {
     if (error instanceof ApiError) {

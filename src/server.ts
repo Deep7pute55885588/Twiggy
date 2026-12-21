@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import { createApp } from './app.js';
+import { startOrderSimulator } from './domain/order-simulator.js';
 
 const port = Number(process.env.PORT ?? '3000');
 const databaseUrl = process.env.DATABASE_URL;
@@ -18,12 +19,14 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 
 const prisma = new PrismaClient();
 const app = createApp({ prisma, tokenSecret });
+const orderSimulator = startOrderSimulator(prisma);
 const server = app.listen(port, () => {
   console.info(`Twiggy Genie listening on port ${port}`);
 });
 
 function shutdown(signal: NodeJS.Signals): void {
   console.info(`Received ${signal}; shutting down`);
+  clearInterval(orderSimulator);
   server.close(() => {
     void prisma.$disconnect().then(() => process.exit(0));
   });

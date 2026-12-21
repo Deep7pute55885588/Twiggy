@@ -48,4 +48,13 @@ describe('eval token endpoint', () => {
       error: { code: 'INVALID_PROFILE', message: 'The profile is invalid' },
     });
   });
+
+  it('requires authentication before reading a user cart', async () => {
+    const response = await fetch(`${baseUrl}/api/cart`);
+
+    expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toMatchObject({
+      error: { code: 'AUTH_REQUIRED' },
+    });
+  });
 });

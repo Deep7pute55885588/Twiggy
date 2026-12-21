@@ -35,6 +35,19 @@ curl.exe -X POST http://localhost:3000/api/eval/token `
 
 The endpoint is rate-limited to 10 requests per 15 minutes per client IP. The returned raw token is shown only once; the database stores a keyed hash. Sign-up and login are available at `/api/auth/signup` and `/api/auth/login`.
 
+## Commerce API
+
+All commerce routes below require `Authorization: Bearer <token>`:
+
+- `GET /api/restaurants` accepts `cuisine`, `vegetarianOnly`, `maxPrice`, `minRating`, and `maxEtaMinutes`. Results are limited to the user's city and dietary/allergen-compatible dishes.
+- `GET /api/restaurants/:restaurantId/menu` returns only dishes compatible with the user's profile.
+- `GET /api/cart`, `POST /api/cart/items` (`dishId`, `quantity`), `PATCH /api/cart/items/:dishId` (`quantity`), `DELETE /api/cart/items/:dishId`, and `DELETE /api/cart` manage a single-restaurant cart. Cart changes increment its version.
+- `GET /api/orders/:orderId` reads only the authenticated user's order. `POST /api/orders/:orderId/cancel` cancels orders in PLACED, ACCEPTED, or PREPARING; cancellation is rejected after dispatch (OUT_FOR_DELIVERY).
+
+Delivery estimates add dish preparation time to distance-based travel at an assumed average speed of 20 km/h, rounding travel time up to whole minutes. Restaurant opening hours are checked in India Standard Time; a source `is_open: false` always means unavailable. The persistent order simulator advances due orders through ACCEPTED (2 minutes), PREPARING (3 more minutes), OUT_FOR_DELIVERY (15 more minutes), and DELIVERED (30 more minutes). Transition deadlines are stored in PostgreSQL so the simulator can catch up after a restart.
+
+Order placement and explicit confirmation are intentionally not exposed yet; they are part of the next guardrails phase.
+
 ## Validation
 
 Run `npm test` and `npm run build`. GitHub Actions runs both plus the dependency audit on pushes and pull requests. Prisma schema generation and validation need a `DATABASE_URL`; code generation itself does not connect to the database.
