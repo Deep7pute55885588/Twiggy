@@ -1,7 +1,13 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { rateLimit } from 'express-rate-limit';
 import express, { type ErrorRequestHandler } from 'express';
-import { loginSchema, signUpSchema, evalTokenSchema, cityCoordinates } from './domain/profile.js';
+import {
+  loginSchema,
+  signUpSchema,
+  evalTokenSchema,
+  profileUpdateSchema,
+  cityCoordinates,
+} from './domain/profile.js';
 import { hashBearerToken, hashPassword, newBearerToken, verifyPassword } from './domain/security.js';
 import { requireAuth } from './api/auth.js';
 import { ApiError } from './api/errors.js';
@@ -163,6 +169,51 @@ export function createApp({ prisma, tokenSecret }: AppOptions) {
     if (!user) {
       throw new ApiError(404, 'USER_NOT_FOUND', 'User profile was not found');
     }
+    response.json(user);
+  });
+
+  app.patch('/api/profile', requireAuth(prisma, tokenSecret), async (request, response) => {
+    const userId = request.auth?.userId;
+    if (!userId) {
+      throw new ApiError(401, 'AUTH_REQUIRED', 'Authentication is required');
+    }
+    const parsed = profileUpdateSchema.safeParse(request.body);
+    if (!parsed.success) {
+      response.status(400).json({
+        error: {
+          code: 'INVALID_PROFILE',
+          message: 'The profile update is invalid',
+          details: parsed.error.issues,
+        },
+      });
+      return;
+    }
+
+    const coordinates = parsed.data.city ? cityCoordinates[parsed.data.city] : undefined;
+    const user = await prisma.user.update({
+      where: { id: userId },
+      data: {
+        ...(parsed.data.diet === undefined ? {} : { diet: parsed.data.diet }),
+        ...(parsed.data.allergens === undefined ? {} : { allergens: parsed.data.allergens }),
+        ...(parsed.data.city === undefined ? {} : { city: parsed.data.city }),
+        ...(parsed.data.address === undefined ? {} : { address: parsed.data.address }),
+        ...(parsed.data.budget === undefined ? {} : { defaultBudget: parsed.data.budget }),
+        ...(coordinates === undefined
+          ? {}
+          : { latitude: coordinates.latitude, longitude: coordinates.longitude }),
+        profileVersion: { increment: 1 },
+      },
+      select: {
+        id: true,
+        email: true,
+        diet: true,
+        allergens: true,
+        city: true,
+        address: true,
+        defaultBudget: true,
+        profileVersion: true,
+      },
+    });
     response.json(user);
   });
 

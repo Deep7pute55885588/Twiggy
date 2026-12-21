@@ -1,4 +1,9 @@
-import { OrderStatus, Prisma, type PrismaClient } from '@prisma/client';
+import {
+  ConfirmationApprovalKind,
+  OrderStatus,
+  Prisma,
+  type PrismaClient,
+} from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import {
@@ -9,6 +14,11 @@ import {
 } from '../domain/commerce.js';
 import { ApiError } from './errors.js';
 import { requireAuth } from './auth.js';
+import {
+  approveOrderRequirement,
+  placeOrder,
+  previewOrder,
+} from '../domain/ordering.js';
 
 const restaurantSearchSchema = z.object({
   cuisine: z.string().trim().min(1).max(64).optional(),
@@ -25,6 +35,24 @@ const addCartItemSchema = z.object({
 
 const updateCartItemSchema = z.object({
   quantity: z.number().int().min(1).max(20),
+});
+
+const approvalKinds = [
+  ConfirmationApprovalKind.HIGH_VALUE,
+  ConfirmationApprovalKind.OVER_BUDGET,
+] as const;
+
+const orderPreviewSchema = z.object({}).strict();
+
+const orderApprovalSchema = z.object({
+  confirmationId: z.string().min(32).max(256),
+  kind: z.enum(approvalKinds),
+  approved: z.boolean(),
+});
+
+const placeOrderSchema = z.object({
+  confirmationId: z.string().min(32).max(256),
+  approvalIds: z.array(z.string().min(32).max(256)).max(2).default([]),
 });
 
 export function createCommerceRouter(prisma: PrismaClient, tokenSecret: string): Router {
@@ -87,6 +115,45 @@ export function createCommerceRouter(prisma: PrismaClient, tokenSecret: string):
 
   router.delete('/cart', auth, async (request, response) => {
     response.json(await clearCart(prisma, request.auth!.userId));
+  });
+
+  router.post('/orders/preview', auth, async (request, response) => {
+    if (!orderPreviewSchema.safeParse(request.body ?? {}).success) {
+      throw new ApiError(400, 'INVALID_ORDER_PREVIEW', 'Order preview request must be an empty object');
+    }
+    response.json(await previewOrder(prisma, request.auth!.userId, tokenSecret));
+  });
+
+  router.post('/orders/approval', auth, async (request, response) => {
+    const parsed = orderApprovalSchema.safeParse(request.body);
+    if (!parsed.success) {
+      throw new ApiError(400, 'INVALID_ORDER_APPROVAL', 'Order approval details are invalid');
+    }
+    response.json(
+      await approveOrderRequirement(
+        prisma,
+        request.auth!.userId,
+        parsed.data.confirmationId,
+        parsed.data.kind,
+        parsed.data.approved,
+        tokenSecret,
+      ),
+    );
+  });
+
+  router.post('/orders', auth, async (request, response) => {
+    const parsed = placeOrderSchema.safeParse(request.body);
+    if (!parsed.success) {
+      throw new ApiError(400, 'INVALID_ORDER', 'Order confirmation details are invalid');
+    }
+    const order = await placeOrder(
+      prisma,
+      request.auth!.userId,
+      tokenSecret,
+      parsed.data.confirmationId,
+      parsed.data.approvalIds,
+    );
+    response.status(201).json(order);
   });
 
   router.get('/orders/:orderId', auth, async (request, response) => {

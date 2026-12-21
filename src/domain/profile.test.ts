@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evalTokenSchema } from './profile.js';
+import { evalTokenSchema, profileUpdateSchema } from './profile.js';
 
 describe('eval token profile', () => {
   it('accepts each diet in the required contract and optional budget', () => {
@@ -28,5 +28,10 @@ describe('eval token profile', () => {
         city: 'Pune',
       }).success,
     ).toBe(true);
+  });
+
+  it('accepts clearing a budget and rejects empty profile updates', () => {
+    expect(profileUpdateSchema.safeParse({ budget: null }).success).toBe(true);
+    expect(profileUpdateSchema.safeParse({}).success).toBe(false);
   });
 });

@@ -16,6 +16,11 @@ enum OrderStatus {
   CANCELLED
 }
 
+enum ConfirmationApprovalKind {
+  HIGH_VALUE
+  OVER_BUDGET
+}
+
 model User {
   id             String         @id @default(cuid())
   email          String?        @unique
@@ -148,6 +153,20 @@ model Confirmation {
   expiresAt      DateTime
   usedAt         DateTime?
   user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  approvals      ConfirmationApproval[]
 
   @@index([userId, expiresAt])
+}
+
+model ConfirmationApproval {
+  id             String                    @id @default(cuid())
+  confirmationId String
+  kind           ConfirmationApprovalKind
+  tokenHash      String                    @unique
+  createdAt      DateTime                  @default(now())
+  usedAt         DateTime?
+  confirmation   Confirmation              @relation(fields: [confirmationId], references: [id], onDelete: Cascade)
+
+  @@unique([confirmationId, kind])
+  @@index([confirmationId])
 }

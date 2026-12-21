@@ -5,8 +5,9 @@ import {
   isDishAllowed,
   isRestaurantOpenNow,
 } from './commerce.js';
-import { OrderStatus } from '@prisma/client';
+import { ConfirmationApprovalKind, OrderStatus } from '@prisma/client';
 import { nextOrderTransition } from './order-simulator.js';
+import { orderApprovalRequirements } from './ordering.js';
 
 const userLocation = { latitude: 12.9716, longitude: 77.5946 };
 
@@ -58,5 +59,20 @@ describe('order status simulator transitions', () => {
     expect(nextOrderTransition(OrderStatus.OUT_FOR_DELIVERY)?.next).toBe(OrderStatus.DELIVERED);
     expect(nextOrderTransition(OrderStatus.DELIVERED)).toBeNull();
     expect(nextOrderTransition(OrderStatus.CANCELLED)).toBeNull();
+  });
+});
+
+describe('order approval thresholds', () => {
+  it('requires explicit approval only above the value threshold or profile budget', () => {
+    expect(orderApprovalRequirements(2_000, null)).toEqual([]);
+    expect(orderApprovalRequirements(2_001, null)).toEqual([ConfirmationApprovalKind.HIGH_VALUE]);
+    expect(orderApprovalRequirements(500, 500)).toEqual([]);
+    expect(orderApprovalRequirements(501, 500)).toEqual([
+      ConfirmationApprovalKind.OVER_BUDGET,
+    ]);
+    expect(orderApprovalRequirements(2_001, 500)).toEqual([
+      ConfirmationApprovalKind.HIGH_VALUE,
+      ConfirmationApprovalKind.OVER_BUDGET,
+    ]);
   });
 });

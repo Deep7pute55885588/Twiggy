@@ -28,6 +28,16 @@ export const signUpSchema = evalTokenSchema.extend({
   address: z.string().trim().min(1).max(500),
 });
 
+export const profileUpdateSchema = z
+  .object({
+    diet: dietSchema.optional(),
+    allergens: allergensSchema.optional(),
+    city: citySchema.optional(),
+    address: z.string().trim().min(1).max(500).optional(),
+    budget: z.number().int().min(0).max(100_000).nullable().optional(),
+  })
+  .refine((profile) => Object.keys(profile).length > 0);
+
 export const loginSchema = z.object({
   email: z.string().trim().email().max(254),
   password: z.string().min(1).max(256),

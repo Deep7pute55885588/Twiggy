@@ -42,11 +42,13 @@ All commerce routes below require `Authorization: Bearer <token>`:
 - `GET /api/restaurants` accepts `cuisine`, `vegetarianOnly`, `maxPrice`, `minRating`, and `maxEtaMinutes`. Results are limited to the user's city and dietary/allergen-compatible dishes.
 - `GET /api/restaurants/:restaurantId/menu` returns only dishes compatible with the user's profile.
 - `GET /api/cart`, `POST /api/cart/items` (`dishId`, `quantity`), `PATCH /api/cart/items/:dishId` (`quantity`), `DELETE /api/cart/items/:dishId`, and `DELETE /api/cart` manage a single-restaurant cart. Cart changes increment its version.
+- `POST /api/orders/preview` creates a five-minute, single-use confirmation tied to the exact cart and profile versions.
+- `POST /api/orders/approval` issues a separate one-use approval id for an over-₹2,000 total or a total above the user's budget; the request must explicitly set `approved: true`.
+- `POST /api/orders` requires the preview confirmation id and all required separate approval ids. It rechecks cart contents, profile, allergens, diet, restaurant hours, budget, and total inside a transaction before consuming the confirmation and creating the order.
 - `GET /api/orders/:orderId` reads only the authenticated user's order. `POST /api/orders/:orderId/cancel` cancels orders in PLACED, ACCEPTED, or PREPARING; cancellation is rejected after dispatch (OUT_FOR_DELIVERY).
 
 Delivery estimates add dish preparation time to distance-based travel at an assumed average speed of 20 km/h, rounding travel time up to whole minutes. Restaurant opening hours are checked in India Standard Time; a source `is_open: false` always means unavailable. The persistent order simulator advances due orders through ACCEPTED (2 minutes), PREPARING (3 more minutes), OUT_FOR_DELIVERY (15 more minutes), and DELIVERED (30 more minutes). Transition deadlines are stored in PostgreSQL so the simulator can catch up after a restart.
-
-Order placement and explicit confirmation are intentionally not exposed yet; they are part of the next guardrails phase.
+Updating a profile increments its version and invalidates outstanding order previews.
 
 ## Validation
 
