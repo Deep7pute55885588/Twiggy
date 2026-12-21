@@ -1,0 +1,46 @@
+{
+  "name": "twiggy-genie",
+  "version": "1.0.0",
+  "description": "Safe food ordering with Twiggy Genie",
+  "private": true,
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "npm run db:generate && tsc -p tsconfig.json",
+    "data:download": "tsx src/scripts/download-data.ts",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:seed": "tsx src/scripts/seed.ts",
+    "dev": "tsx watch src/server.ts",
+    "start": "node dist/server.js",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Deep7pute55885588/Twiggy.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Deep7pute55885588/Twiggy/issues"
+  },
+  "homepage": "https://github.com/Deep7pute55885588/Twiggy#readme",
+  "dependencies": {
+    "@prisma/client": "^6.12.0",
+    "adm-zip": "^0.6.1",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/adm-zip": "^0.5.8",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "prisma": "^6.12.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
