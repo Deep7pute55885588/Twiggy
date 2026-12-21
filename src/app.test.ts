@@ -57,4 +57,17 @@ describe('eval token endpoint', () => {
       error: { code: 'AUTH_REQUIRED' },
     });
   });
+
+  it('requires authentication before serving the MCP endpoint', async () => {
+    const response = await fetch(`${baseUrl}/mcp`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+    });
+
+    expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toMatchObject({
+      error: { code: 'AUTH_REQUIRED' },
+    });
+  });
 });

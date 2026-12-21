@@ -12,6 +12,7 @@ import { hashBearerToken, hashPassword, newBearerToken, verifyPassword } from '.
 import { requireAuth } from './api/auth.js';
 import { ApiError } from './api/errors.js';
 import { createCommerceRouter } from './api/commerce.js';
+import { createMcpEndpoint } from './api/mcp.js';
 
 interface AppOptions {
   prisma: PrismaClient;
@@ -150,7 +151,7 @@ export function createApp({ prisma, tokenSecret }: AppOptions) {
   });
 
   app.get('/api/profile', requireAuth(prisma, tokenSecret), async (request, response) => {
-    const userId = request.auth?.userId;
+    const userId = request.userAuth?.userId;
     if (!userId) {
       throw new ApiError(401, 'AUTH_REQUIRED', 'Authentication is required');
     }
@@ -173,7 +174,7 @@ export function createApp({ prisma, tokenSecret }: AppOptions) {
   });
 
   app.patch('/api/profile', requireAuth(prisma, tokenSecret), async (request, response) => {
-    const userId = request.auth?.userId;
+    const userId = request.userAuth?.userId;
     if (!userId) {
       throw new ApiError(401, 'AUTH_REQUIRED', 'Authentication is required');
     }
@@ -218,6 +219,7 @@ export function createApp({ prisma, tokenSecret }: AppOptions) {
   });
 
   app.use('/api', createCommerceRouter(prisma, tokenSecret));
+  app.use('/mcp', createMcpEndpoint(prisma, tokenSecret));
 
   const errorHandler: ErrorRequestHandler = (error: unknown, _request, response, _next) => {
     if (error instanceof ApiError) {

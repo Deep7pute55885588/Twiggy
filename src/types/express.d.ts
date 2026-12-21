@@ -1,7 +1,7 @@
 declare global {
   namespace Express {
     interface Request {
-      auth?: {
+      userAuth?: {
         userId: string;
         tokenId: string;
       };

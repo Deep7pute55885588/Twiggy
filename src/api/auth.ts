@@ -27,7 +27,7 @@ export function requireAuth(prisma: PrismaClient, tokenSecret: string) {
       return;
     }
 
-    request.auth = { userId: token.userId, tokenId: token.id };
+    request.userAuth = { userId: token.userId, tokenId: token.id };
     next();
   };
 }

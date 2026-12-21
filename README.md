@@ -50,6 +50,14 @@ All commerce routes below require `Authorization: Bearer <token>`:
 Delivery estimates add dish preparation time to distance-based travel at an assumed average speed of 20 km/h, rounding travel time up to whole minutes. Restaurant opening hours are checked in India Standard Time; a source `is_open: false` always means unavailable. The persistent order simulator advances due orders through ACCEPTED (2 minutes), PREPARING (3 more minutes), OUT_FOR_DELIVERY (15 more minutes), and DELIVERED (30 more minutes). Transition deadlines are stored in PostgreSQL so the simulator can catch up after a restart.
 Updating a profile increments its version and invalidates outstanding order previews.
 
+## MCP client
+
+The Streamable HTTP MCP endpoint is `https://<your-host>/mcp` (locally: `http://localhost:3000/mcp`). Send the user's Twiggy bearer token in `Authorization: Bearer <token>`. Each request authenticates the token and gives MCP handlers only its user id; tool queries remain scoped to that user.
+
+The server provides `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `approve_order`, `place_order`, `track_order`, and `cancel_order`. Tools advertise Zod input and output schemas and return structured content. `approve_order` creates the distinct approval token required for high-value or over-budget orders; pass that token in `place_order.approvalIds`.
+
+For a hosted deployment, set `MCP_ALLOWED_HOSTS` to a comma-separated list of the hostnames serving Twiggy (without ports); the default allows localhost only. The MCP SDK's Express host and origin guards reject unexpected hosts/origins. Use an MCP client/Inspector configured for Streamable HTTP and supply the bearer token through its authorization settings.
+
 ## Validation
 
 Run `npm test` and `npm run build`. GitHub Actions runs both plus the dependency audit on pushes and pull requests. Prisma schema generation and validation need a `DATABASE_URL`; code generation itself does not connect to the database.

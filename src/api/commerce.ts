@@ -71,17 +71,17 @@ export function createCommerceRouter(prisma: PrismaClient, tokenSecret: string):
       ...(parsed.data.minRating === undefined ? {} : { minRating: parsed.data.minRating }),
       ...(parsed.data.maxEtaMinutes === undefined ? {} : { maxEtaMinutes: parsed.data.maxEtaMinutes }),
     };
-    response.json(await searchRestaurants(prisma, request.auth!.userId, filters));
+    response.json(await searchRestaurants(prisma, request.userAuth!.userId, filters));
   });
 
   router.get('/restaurants/:restaurantId/menu', auth, async (request, response) => {
     response.json(
-      await getRestaurantMenu(prisma, request.auth!.userId, routeParam(request.params.restaurantId)),
+      await getRestaurantMenu(prisma, request.userAuth!.userId, routeParam(request.params.restaurantId)),
     );
   });
 
   router.get('/cart', auth, async (request, response) => {
-    response.json(await readCart(prisma, request.auth!.userId));
+    response.json(await readCart(prisma, request.userAuth!.userId));
   });
 
   router.post('/cart/items', auth, async (request, response) => {
@@ -90,7 +90,7 @@ export function createCommerceRouter(prisma: PrismaClient, tokenSecret: string):
       throw new ApiError(400, 'INVALID_CART_ITEM', 'Cart item details are invalid');
     }
     response.status(200).json(
-      await addCartItem(prisma, request.auth!.userId, parsed.data.dishId, parsed.data.quantity),
+      await addCartItem(prisma, request.userAuth!.userId, parsed.data.dishId, parsed.data.quantity),
     );
   });
 
@@ -102,7 +102,7 @@ export function createCommerceRouter(prisma: PrismaClient, tokenSecret: string):
     response.json(
       await updateCartItem(
         prisma,
-        request.auth!.userId,
+        request.userAuth!.userId,
         routeParam(request.params.dishId),
         parsed.data.quantity,
       ),
@@ -110,18 +110,18 @@ export function createCommerceRouter(prisma: PrismaClient, tokenSecret: string):
   });
 
   router.delete('/cart/items/:dishId', auth, async (request, response) => {
-    response.json(await removeCartItem(prisma, request.auth!.userId, routeParam(request.params.dishId)));
+    response.json(await removeCartItem(prisma, request.userAuth!.userId, routeParam(request.params.dishId)));
   });
 
   router.delete('/cart', auth, async (request, response) => {
-    response.json(await clearCart(prisma, request.auth!.userId));
+    response.json(await clearCart(prisma, request.userAuth!.userId));
   });
 
   router.post('/orders/preview', auth, async (request, response) => {
     if (!orderPreviewSchema.safeParse(request.body ?? {}).success) {
       throw new ApiError(400, 'INVALID_ORDER_PREVIEW', 'Order preview request must be an empty object');
     }
-    response.json(await previewOrder(prisma, request.auth!.userId, tokenSecret));
+    response.json(await previewOrder(prisma, request.userAuth!.userId, tokenSecret));
   });
 
   router.post('/orders/approval', auth, async (request, response) => {
@@ -132,7 +132,7 @@ export function createCommerceRouter(prisma: PrismaClient, tokenSecret: string):
     response.json(
       await approveOrderRequirement(
         prisma,
-        request.auth!.userId,
+        request.userAuth!.userId,
         parsed.data.confirmationId,
         parsed.data.kind,
         parsed.data.approved,
@@ -148,7 +148,7 @@ export function createCommerceRouter(prisma: PrismaClient, tokenSecret: string):
     }
     const order = await placeOrder(
       prisma,
-      request.auth!.userId,
+      request.userAuth!.userId,
       tokenSecret,
       parsed.data.confirmationId,
       parsed.data.approvalIds,
@@ -158,7 +158,7 @@ export function createCommerceRouter(prisma: PrismaClient, tokenSecret: string):
 
   router.get('/orders/:orderId', auth, async (request, response) => {
     const order = await prisma.order.findFirst({
-      where: { id: routeParam(request.params.orderId), userId: request.auth!.userId },
+      where: { id: routeParam(request.params.orderId), userId: request.userAuth!.userId },
       include: { restaurant: { select: { id: true, name: true } }, items: true },
     });
     if (!order) {
@@ -169,7 +169,7 @@ export function createCommerceRouter(prisma: PrismaClient, tokenSecret: string):
 
   router.post('/orders/:orderId/cancel', auth, async (request, response) => {
     const orderId = routeParam(request.params.orderId);
-    const userId = request.auth!.userId;
+    const userId = request.userAuth!.userId;
     const cancellableStatuses: OrderStatus[] = [
       OrderStatus.PLACED,
       OrderStatus.ACCEPTED,
@@ -198,7 +198,7 @@ export function createCommerceRouter(prisma: PrismaClient, tokenSecret: string):
   return router;
 }
 
-async function readCart(prisma: PrismaClient, userId: string) {
+export async function readCart(prisma: PrismaClient, userId: string) {
   const cart = await prisma.cart.findUnique({
     where: { userId },
     include: {
@@ -227,7 +227,12 @@ async function readCart(prisma: PrismaClient, userId: string) {
   };
 }
 
-async function addCartItem(prisma: PrismaClient, userId: string, dishId: string, quantity: number) {
+export async function addCartItem(
+  prisma: PrismaClient,
+  userId: string,
+  dishId: string,
+  quantity: number,
+) {
   await prisma.$transaction(
     async (transaction) => {
       const [cart, profile, dish] = await Promise.all([
