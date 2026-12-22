@@ -72,17 +72,15 @@ The evaluator uses the first 40 bundled intents by default, creates one fresh ev
 
 ## Deployment
 
-For a prototype deployment, use the included `Dockerfile` with Koyeb and supply Neon PostgreSQL as the external database:
+For deployment, Railway can build the repository's `Dockerfile` and use Neon PostgreSQL as the external database:
 
-1. Create a Neon project and copy its pooled PostgreSQL connection string.
-2. Create a Koyeb app connected to this GitHub repository and select `Dockerfile` as the builder.
-3. Set `DATABASE_URL` to the Neon pooled connection string.
-4. Set `TOKEN_HASH_SECRET` to a random value containing at least 32 characters.
-5. Set `GOOGLE_GENERATIVE_AI_API_KEY` and optionally `AI_PROVIDER=google` and `AI_MODEL=gemini-2.5-flash`.
-6. Deploy on port `8000`, with `/healthz` as the health-check path.
-7. After the first deployment gets its public hostname, set `MCP_ALLOWED_HOSTS` to that hostname only (for example, `twiggy-genie-...koyeb.app`) and redeploy.
+1. Connect the Railway service to this repository and deploy from `main`.
+2. Set `DATABASE_URL` to the Neon pooled PostgreSQL connection string and `TOKEN_HASH_SECRET` to a random value containing at least 32 characters.
+3. Configure `AI_PROVIDER=google`, `AI_MODEL=gemini-2.5-flash`, and `GOOGLE_GENERATIVE_AI_API_KEY` in Railway. Keep provider keys in Railway's secret variables, never in source control or chat.
+4. Configure `MCP_ALLOWED_HOSTS` to the service hostname only (no scheme or port) and deploy. Railway's generated domain and port must match the service networking settings.
+5. Verify `/healthz`, `/api/eval/token`, and `/mcp` on the generated HTTPS domain before running `npm run eval:agent`. Do not report the deployment as live until these checks pass.
 
-The container downloads and validates the dataset during its image build, then pushes the Prisma schema and seeds data at startup. Free-tier limits, database scaling, service sleep behavior, provider quotas, and billing terms can change; review Koyeb, Neon, and Google AI Studio before enabling a paid plan or running paid usage. The service's `/healthz` endpoint checks database connectivity.
+The container downloads and validates the dataset during its image build, then pushes the Prisma schema and seeds data at startup. In the current Railway setup, the service domain exists but `/healthz` returned HTTP 502; live deployment is not yet verified. The Google AI provider key also still needs to be added as a Railway secret before chat/evaluation can work. Railway currently shows a limited-time trial balance rather than an unlimited free plan; check its current usage and pricing before leaving the service running. Neon and Google AI Studio quotas and terms can also change. The service's `/healthz` endpoint checks database connectivity.
 
 ## Project design and walkthrough
 
