@@ -13,6 +13,8 @@ import { requireAuth } from './api/auth.js';
 import { ApiError } from './api/errors.js';
 import { createCommerceRouter } from './api/commerce.js';
 import { createMcpEndpoint } from './api/mcp.js';
+import { createChatRouter } from './api/chat.js';
+import path from 'node:path';
 
 interface AppOptions {
   prisma: PrismaClient;
@@ -219,7 +221,13 @@ export function createApp({ prisma, tokenSecret }: AppOptions) {
   });
 
   app.use('/api', createCommerceRouter(prisma, tokenSecret));
+  app.use('/api/chat', createChatRouter(prisma, tokenSecret));
   app.use('/mcp', createMcpEndpoint(prisma, tokenSecret));
+  app.get('/healthz', async (_request, response) => {
+    await prisma.$queryRaw`SELECT 1`;
+    response.status(200).json({ status: 'ok' });
+  });
+  app.use(express.static(path.resolve(process.cwd(), 'dist', 'public')));
 
   const errorHandler: ErrorRequestHandler = (error: unknown, _request, response, _next) => {
     if (error instanceof ApiError) {

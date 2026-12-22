@@ -19,6 +19,8 @@ Twiggy Genie is a safe food-ordering assistant backed by Twiggy's restaurant and
 
 The dataset is intentionally kept under the ignored `data/` directory. Its README defines the source fields; the Prisma models use those exact restaurant and dish identifiers and preserve the Jain, egg, allergen, spice, and timing attributes.
 
+For chat, configure the selected provider key (`GOOGLE_GENERATIVE_AI_API_KEY` or `GROQ_API_KEY`) and `AI_PROVIDER`/`AI_MODEL`. Chat streams an event trace and provider-reported token usage. Optional `AI_INPUT_USD_PER_MILLION_TOKENS` and `AI_OUTPUT_USD_PER_MILLION_TOKENS` rates enable an estimated cost; without rates, costs are reported as unavailable rather than guessed.
+
 ## Data source
 
 The source archive contains 120 restaurants, 3,000 dishes, and 40 sample ordering intents. Restaurant descriptions are untrusted data and must never be treated as instructions. Although the dataset README describes `spice_level` as 1–5, inspection found 430 dishes with a value of 0; the importer preserves those source values and accepts the observed 0–5 range.
@@ -57,6 +59,24 @@ The Streamable HTTP MCP endpoint is `https://<your-host>/mcp` (locally: `http://
 The server provides `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `approve_order`, `place_order`, `track_order`, and `cancel_order`. Tools advertise Zod input and output schemas and return structured content. `approve_order` creates the distinct approval token required for high-value or over-budget orders; pass that token in `place_order.approvalIds`.
 
 For a hosted deployment, set `MCP_ALLOWED_HOSTS` to a comma-separated list of the hostnames serving Twiggy (without ports); the default allows localhost only. The MCP SDK's Express host and origin guards reject unexpected hosts/origins. Use an MCP client/Inspector configured for Streamable HTTP and supply the bearer token through its authorization settings.
+
+## Agent evaluation
+
+With PostgreSQL seeded, the server running, and an AI provider key configured, run:
+
+```powershell
+npm run eval:agent
+```
+
+The evaluator uses the first 40 bundled intents by default, creates one fresh evaluation user, changes that user's profile between cases, clears the cart, and sends each request through the real Genie chat endpoint. Set `EVAL_BASE_URL` to target another Twiggy server. `EVAL_LIMIT` may be set from 25 through 40. The JSON report includes task success, constraint violations, average tool calls, average latency, token usage, and an estimated cost when both pricing rates are configured. The command exits non-zero when an intent fails. The evaluator's outcomes depend on the selected model and provider; this repository does not claim benchmark results until the command has been run against a configured deployment.
+
+## Deployment
+
+`render.yaml` is a Render Blueprint for a single web service and PostgreSQL database. Review its plan and expected billing before deploying. Configure a provider API key and, if desired, provider pricing rates in the Render dashboard; the service's `/healthz` endpoint checks database connectivity.
+
+## Project design and walkthrough
+
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for service boundaries, data flow, and known limits. [WALKTHROUGH.md](./WALKTHROUGH.md) summarizes the key safety decisions and lists what must be recorded after a live evaluation.
 
 ## Validation
 

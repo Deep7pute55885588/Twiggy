@@ -5,12 +5,14 @@
   "private": true,
   "main": "dist/server.js",
   "scripts": {
-    "build": "npm run db:generate && tsc -p tsconfig.json",
+    "build": "npm run db:generate && vite build && tsc -p tsconfig.json",
     "data:download": "tsx src/scripts/download-data.ts",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "tsx src/scripts/seed.ts",
     "dev": "tsx watch src/server.ts",
+    "eval:agent": "tsx src/scripts/eval-agent.ts",
+    "web:dev": "vite --host 127.0.0.1",
     "start": "node dist/server.js",
     "test": "vitest run"
   },
@@ -29,6 +31,7 @@
   "dependencies": {
     "@ai-sdk/google": "^4.0.147",
     "@ai-sdk/groq": "^4.0.100",
+    "@ai-sdk/react": "^4.0.212",
     "@modelcontextprotocol/express": "^2.0.3",
     "@modelcontextprotocol/node": "^2.1.3",
     "@modelcontextprotocol/server": "^2.6.0",
@@ -38,15 +41,21 @@
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/adm-zip": "^0.5.8",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "prisma": "^6.12.0",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2"
   }
 }

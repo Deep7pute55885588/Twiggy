@@ -70,4 +70,17 @@ describe('eval token endpoint', () => {
       error: { code: 'AUTH_REQUIRED' },
     });
   });
+
+  it('requires authentication before streaming a Genie chat turn', async () => {
+    const response = await fetch(`${baseUrl}/api/chat`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ message: 'Find vegetarian dinner' }),
+    });
+
+    expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toMatchObject({
+      error: { code: 'AUTH_REQUIRED' },
+    });
+  });
 });

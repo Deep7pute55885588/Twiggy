@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: twiggy-genie
+    runtime: node
+    plan: 0.5c-512mb
+    buildCommand: npm ci && npm run data:download && npm run build
+    startCommand: npm run db:push && npm run db:seed && npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 22.18.0
+      - key: TOKEN_HASH_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: twiggy-genie-db
+          property: connectionString
+      - key: MCP_ALLOWED_HOSTS
+        value: twiggy-genie.onrender.com
+      - key: AI_PROVIDER
+        value: google
+      - key: AI_MODEL
+        value: gemini-2.5-flash
+      - key: GOOGLE_GENERATIVE_AI_API_KEY
+        sync: false
+      - key: AI_INPUT_USD_PER_MILLION_TOKENS
+        sync: false
+      - key: AI_OUTPUT_USD_PER_MILLION_TOKENS
+        sync: false
+
+databases:
+  - name: twiggy-genie-db
+    plan: 0.1c-256mb
+    databaseName: twiggy
+    user: twiggy
