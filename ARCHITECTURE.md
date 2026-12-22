@@ -33,7 +33,7 @@ flowchart LR
 
 ## Runtime and deployment
 
-The Vite build writes static assets to `dist/public`; Express serves them with the API. `render.yaml` provisions a Render web service and PostgreSQL instance. The deployment starts with `prisma db push` and an idempotent seed (`skipDuplicates`). The `/healthz` route checks that the database is reachable.
+The Vite build writes static assets to `dist/public`; Express serves them with the API. `render.yaml` provisions a Render Free web service, with PostgreSQL supplied externally (the documented no-cost setup uses Neon Free). The deployment starts with `prisma db push` and an idempotent seed (`skipDuplicates`). The `/healthz` route checks that the database is reachable.
 
 ## Known limits
 
@@ -42,4 +42,5 @@ The Vite build writes static assets to `dist/public`; Express serves them with t
 - Restaurant/dish data is local and static; payment processing and real dispatch are outside this prototype.
 - The order simulator runs in each service process. Multiple deployed replicas would need a single-writer/locking strategy to avoid duplicate status work.
 - Provider cost is only estimated when the operator supplies per-million-token pricing rates; otherwise the application reports token usage and marks cost unavailable.
+- The no-cost hosting option has cold starts and provider quotas; it is intended for evaluation, not production availability.
 - A live public URL and benchmark results require external database, model-provider, and hosting credentials. No live result should be inferred from local tests or a successful build.

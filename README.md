@@ -72,7 +72,9 @@ The evaluator uses the first 40 bundled intents by default, creates one fresh ev
 
 ## Deployment
 
-`render.yaml` is a Render Blueprint for a single web service and PostgreSQL database. Review its plan and expected billing before deploying. Configure a provider API key and, if desired, provider pricing rates in the Render dashboard; the service's `/healthz` endpoint checks database connectivity.
+For a no-cost prototype, `render.yaml` deploys a Render Free web service; it intentionally does not create Render Postgres, whose free databases expire after 30 days. Create a Neon Free Postgres project, copy its pooled connection string into the Render `DATABASE_URL` environment variable, and set `GOOGLE_GENERATIVE_AI_API_KEY` in Render. The Blueprint generates `TOKEN_HASH_SECRET`. If Render assigns a hostname other than `twiggy-genie.onrender.com`, update `MCP_ALLOWED_HOSTS` to that hostname only (no scheme or port) and redeploy.
+
+Free tiers have limits: Render spins down idle web services, and Neon scales its database to zero after inactivity. This causes cold starts; free-tier availability, quotas, and terms can change. Google AI Studio also applies model availability and request quotas on its free tier. Review provider usage and billing settings before running the 40-intent evaluation. The service's `/healthz` endpoint checks database connectivity.
 
 ## Project design and walkthrough
 
