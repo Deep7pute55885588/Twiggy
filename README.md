@@ -58,7 +58,7 @@ The Streamable HTTP MCP endpoint is `https://<your-host>/mcp` (locally: `http://
 
 The server provides `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `approve_order`, `place_order`, `track_order`, and `cancel_order`. Tools advertise Zod input and output schemas and return structured content. `approve_order` creates the distinct approval token required for high-value or over-budget orders; pass that token in `place_order.approvalIds`.
 
-For a hosted deployment, set `MCP_ALLOWED_HOSTS` to a comma-separated list of the hostnames serving Twiggy (without ports); the default allows localhost only. The MCP SDK's Express host and origin guards reject unexpected hosts/origins. Use an MCP client/Inspector configured for Streamable HTTP and supply the bearer token through its authorization settings.
+For a hosted deployment, set `MCP_ALLOWED_HOSTS` to a comma-separated list of allowed hostnames (without ports). When it is unset on Railway, Twiggy uses Railway's `RAILWAY_PUBLIC_DOMAIN`; local development allows localhost only. The MCP SDK's Express host and origin guards reject unexpected hosts/origins. Use an MCP client/Inspector configured for Streamable HTTP and supply the bearer token through its authorization settings.
 
 ## Agent evaluation
 
@@ -77,10 +77,10 @@ For deployment, Railway can build the repository's `Dockerfile` and use Neon Pos
 1. Connect the Railway service to this repository and deploy from `main`.
 2. Set `DATABASE_URL` to the Neon pooled PostgreSQL connection string and `TOKEN_HASH_SECRET` to a random value containing at least 32 characters.
 3. Configure `AI_PROVIDER=google`, `AI_MODEL=gemini-2.5-flash`, and `GOOGLE_GENERATIVE_AI_API_KEY` in Railway. Keep provider keys in Railway's secret variables, never in source control or chat.
-4. Configure `MCP_ALLOWED_HOSTS` to the service hostname only (no scheme or port) and deploy. Railway's generated domain and port must match the service networking settings.
+4. Railway's generated domain is automatically allowed for MCP when `MCP_ALLOWED_HOSTS` is unset. Its public networking target port must match the port shown by the running service.
 5. Verify `/healthz`, `/api/eval/token`, and `/mcp` on the generated HTTPS domain before running `npm run eval:agent`. Do not report the deployment as live until these checks pass.
 
-The container downloads and validates the dataset during its image build, then pushes the Prisma schema and seeds data at startup. In the current Railway setup, the service domain exists but `/healthz` returned HTTP 502; live deployment is not yet verified. The Google AI provider key also still needs to be added as a Railway secret before chat/evaluation can work. Railway currently shows a limited-time trial balance rather than an unlimited free plan; check its current usage and pricing before leaving the service running. Neon and Google AI Studio quotas and terms can also change. The service's `/healthz` endpoint checks database connectivity.
+The container downloads and validates the dataset during its image build, then pushes the Prisma schema and seeds data at startup. Railway currently shows a limited-time trial balance rather than an unlimited free plan; check its current usage and pricing before leaving the service running. Neon and Google AI Studio quotas and terms can also change. The service's `/healthz` endpoint checks database connectivity.
 
 ## Project design and walkthrough
 

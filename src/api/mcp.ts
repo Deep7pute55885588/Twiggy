@@ -289,10 +289,7 @@ function createTwiggyMcpServer(prisma: PrismaClient, tokenSecret: string): McpSe
 
 export function createMcpEndpoint(prisma: PrismaClient, tokenSecret: string): Router {
   const router = express.Router();
-  const allowedHosts = (process.env.MCP_ALLOWED_HOSTS ?? 'localhost,127.0.0.1,[::1]')
-    .split(',')
-    .map((host) => host.trim())
-    .filter((host) => host.length > 0);
+  const allowedHosts = getMcpAllowedHosts();
   router.use(hostHeaderValidation(allowedHosts));
   router.use(originValidation(allowedHosts));
   const handler = createMcpHandler(() => createTwiggyMcpServer(prisma, tokenSecret));
@@ -331,6 +328,19 @@ export function createMcpEndpoint(prisma: PrismaClient, tokenSecret: string): Ro
   });
 
   return router;
+}
+
+export function getMcpAllowedHosts(env: NodeJS.ProcessEnv = process.env): string[] {
+  const configuredHosts = (env.MCP_ALLOWED_HOSTS ?? '')
+    .split(',')
+    .map((host) => host.trim())
+    .filter((host) => host.length > 0);
+  if (configuredHosts.length > 0) {
+    return configuredHosts;
+  }
+  return env.RAILWAY_PUBLIC_DOMAIN
+    ? [env.RAILWAY_PUBLIC_DOMAIN]
+    : ['localhost', '127.0.0.1', '[::1]'];
 }
 
 function authenticatedUserId(userId: string | undefined): string {
