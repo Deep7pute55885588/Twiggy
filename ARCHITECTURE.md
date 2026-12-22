@@ -33,7 +33,7 @@ flowchart LR
 
 ## Runtime and deployment
 
-The Vite build writes static assets to `dist/public`; Express serves them with the API. `render.yaml` provisions a Render Free web service, with PostgreSQL supplied externally (the documented no-cost setup uses Neon Free). The deployment starts with `prisma db push` and an idempotent seed (`skipDuplicates`). The `/healthz` route checks that the database is reachable.
+The Vite build writes static assets to `dist/public`; Express serves them with the API. The included `Dockerfile` builds a Node 22 image for deployment on Koyeb, with PostgreSQL supplied externally (the documented prototype setup uses Neon). The container starts with `prisma db push` and an idempotent seed (`skipDuplicates`). The `/healthz` route checks that the database is reachable.
 
 ## Known limits
 

@@ -30,6 +30,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - run: docker build -t twiggy-genie:test .
       - run: npm ci
       - run: npm run data:download
       - run: npx prisma validate

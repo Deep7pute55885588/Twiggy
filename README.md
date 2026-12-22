@@ -72,9 +72,17 @@ The evaluator uses the first 40 bundled intents by default, creates one fresh ev
 
 ## Deployment
 
-For a no-cost prototype, `render.yaml` deploys a Render Free web service; it intentionally does not create Render Postgres, whose free databases expire after 30 days. Create a Neon Free Postgres project, copy its pooled connection string into the Render `DATABASE_URL` environment variable, and set `GOOGLE_GENERATIVE_AI_API_KEY` in Render. The Blueprint generates `TOKEN_HASH_SECRET`. If Render assigns a hostname other than `twiggy-genie.onrender.com`, update `MCP_ALLOWED_HOSTS` to that hostname only (no scheme or port) and redeploy.
+For a prototype deployment, use the included `Dockerfile` with Koyeb and supply Neon PostgreSQL as the external database:
 
-Free tiers have limits: Render spins down idle web services, and Neon scales its database to zero after inactivity. This causes cold starts; free-tier availability, quotas, and terms can change. Google AI Studio also applies model availability and request quotas on its free tier. Review provider usage and billing settings before running the 40-intent evaluation. The service's `/healthz` endpoint checks database connectivity.
+1. Create a Neon project and copy its pooled PostgreSQL connection string.
+2. Create a Koyeb app connected to this GitHub repository and select `Dockerfile` as the builder.
+3. Set `DATABASE_URL` to the Neon pooled connection string.
+4. Set `TOKEN_HASH_SECRET` to a random value containing at least 32 characters.
+5. Set `GOOGLE_GENERATIVE_AI_API_KEY` and optionally `AI_PROVIDER=google` and `AI_MODEL=gemini-2.5-flash`.
+6. Deploy on port `8000`, with `/healthz` as the health-check path.
+7. After the first deployment gets its public hostname, set `MCP_ALLOWED_HOSTS` to that hostname only (for example, `twiggy-genie-...koyeb.app`) and redeploy.
+
+The container downloads and validates the dataset during its image build, then pushes the Prisma schema and seeds data at startup. Free-tier limits, database scaling, service sleep behavior, provider quotas, and billing terms can change; review Koyeb, Neon, and Google AI Studio before enabling a paid plan or running paid usage. The service's `/healthz` endpoint checks database connectivity.
 
 ## Project design and walkthrough
 
