@@ -11,6 +11,6 @@ COPY . .
 RUN npm run data:download && npm run build
 
 ENV NODE_ENV=production
-ENV PORT=8000
+ENV PORT=8080
 
 CMD ["sh", "-c", "npm run db:push && npm run db:seed && npm start"]
