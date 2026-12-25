@@ -226,7 +226,7 @@ function getLanguageModel(provider: string, modelId: string) {
     if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
       throw new ApiError(503, 'AI_NOT_CONFIGURED', 'GOOGLE_GENERATIVE_AI_API_KEY is required for chat');
     }
-    return google(modelId);
+    return google('gemini-2.5-flash');
   }
   if (provider === 'groq') {
     if (!process.env.GROQ_API_KEY) {
