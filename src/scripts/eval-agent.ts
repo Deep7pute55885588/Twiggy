@@ -73,7 +73,12 @@ for (const intent of intents.slice(0, limit)) {
     throw new Error(`Chat failed for intent ${intent.id} (${chatResponse.status}): ${detail}`);
   }
 
-  const streamResult = await readEventStream(chatResponse.body);
+  let streamResult;
+  try {
+    streamResult = await readEventStream(chatResponse.body);
+  } catch (error) {
+    throw new Error(`Chat stream failed for intent ${intent.id}: ${String(error)}`);
+  }
   const cartResponse = await fetch(`${baseUrl}/api/cart`, { headers });
   await assertOk(cartResponse, `read cart for intent ${intent.id}`);
   const cart = await cartResponse.json() as EvaluationCart;
