@@ -137,7 +137,7 @@ for (const intent of intents.slice(0, limit)) {
 
 const failures = results.filter((result) => !result.success);
 const report = {
-  model: `${process.env.AI_PROVIDER ?? 'google'}/${process.env.AI_MODEL ?? 'gemini-3.5-flash-lite'}`,
+  model: `${process.env.AI_PROVIDER ?? 'google'}/${process.env.AI_MODEL ?? 'gemini-2.5-flash'}`,
   intentsRun: results.length,
   taskSuccess: `${results.length - failures.length}/${results.length}`,
   taskSuccessRate: results.length === 0 ? 0 : (results.length - failures.length) / results.length,

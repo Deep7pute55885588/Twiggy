@@ -49,7 +49,7 @@ export function createChatRouter(
   prisma: PrismaClient,
   tokenSecret: string,
   aiProvider = process.env.AI_PROVIDER ?? 'google',
-  aiModel = process.env.AI_MODEL ?? 'gemini-3.5-flash-lite',
+  aiModel = process.env.AI_MODEL ?? 'gemini-2.5-flash',
 ): Router {
   const router = Router();
   router.get('/:conversationId', requireAuth(prisma, tokenSecret), async (request, response) => {
