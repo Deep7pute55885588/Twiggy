@@ -114,6 +114,7 @@ export function createChatRouter(
     const currentConversationId = conversation.id;
     const result = streamText({
       model,
+      maxRetries: 2,
       system: [
         'You are Twiggy Genie, a concise food-ordering assistant.',
         'Ask one concise clarifying question only when essential preferences are missing.',
@@ -173,6 +174,7 @@ export function createChatRouter(
           writeEvent(response, { type: 'text-delta', text: event.text });
         } else if (event.type === 'error') {
           console.error('Genie model stream error', event.error);
+          throw event.error;
         }
       }
 
@@ -210,7 +212,7 @@ export function createChatRouter(
         message:
           error instanceof ApiError
             ? error.message
-            : 'The assistant could not complete this message. Please try again.',
+            : providerErrorMessage(error),
       });
       response.end();
     }
@@ -539,4 +541,27 @@ function parseTokenRate(value: string | undefined): number | null {
     throw new Error('AI token rates must be non-negative numbers');
   }
   return rate;
+}
+
+function providerErrorMessage(error: unknown): string {
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof error === 'object' && error !== null && 'message' in error
+        ? String(error.message)
+        : '';
+  const normalized = message.toLocaleLowerCase('en');
+  if (normalized.includes('api key') || normalized.includes('401') || normalized.includes('unauthorized')) {
+    return 'The AI provider API key is missing or invalid. Configure GOOGLE_GENERATIVE_AI_API_KEY and redeploy.';
+  }
+  if (normalized.includes('429') || normalized.includes('quota') || normalized.includes('rate limit')) {
+    return 'The AI provider quota or rate limit was reached. Wait briefly and try again.';
+  }
+  if (normalized.includes('404') || normalized.includes('model')) {
+    return 'The configured AI model is unavailable. Set AI_MODEL to gemini-2.5-flash and redeploy.';
+  }
+  if (normalized.includes('503') || normalized.includes('overloaded') || normalized.includes('unavailable')) {
+    return 'The AI provider is temporarily unavailable. Please try again.';
+  }
+  return 'The assistant could not complete this message because the AI provider failed. Please try again.';
 }
