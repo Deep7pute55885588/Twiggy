@@ -76,7 +76,7 @@ For deployment, Railway can build the repository's `Dockerfile` and use Neon Pos
 
 1. Connect the Railway service to this repository and deploy from `main`.
 2. Set `DATABASE_URL` to the Neon pooled PostgreSQL connection string and `TOKEN_HASH_SECRET` to a random value containing at least 32 characters.
-3. Configure `AI_PROVIDER=google`, `AI_MODEL=gemini-2.5-flash`, and `GOOGLE_GENERATIVE_AI_API_KEY` in Railway. Keep provider keys in Railway's secret variables, never in source control or chat.
+3. Configure `AI_PROVIDER=google`, `AI_MODEL=gemini-2.5-flash-lite`, and `GOOGLE_GENERATIVE_AI_API_KEY` in Railway. Keep provider keys in Railway's secret variables, never in source control or chat.
 4. Railway's generated domain is automatically allowed for MCP when `MCP_ALLOWED_HOSTS` is unset. Set the public networking target port to `8080`, matching the container default and running service.
 5. Verify `/healthz`, `/api/eval/token`, and `/mcp` on the generated HTTPS domain before running `npm run eval:agent`. Do not report the deployment as live until these checks pass.
 

@@ -49,7 +49,7 @@ export function createChatRouter(
   prisma: PrismaClient,
   tokenSecret: string,
   aiProvider = process.env.AI_PROVIDER ?? 'google',
-  aiModel = process.env.AI_MODEL ?? 'gemini-2.5-flash',
+  aiModel = process.env.AI_MODEL ?? 'gemini-2.5-flash-lite',
 ): Router {
   const router = Router();
   router.get('/:conversationId', requireAuth(prisma, tokenSecret), async (request, response) => {
@@ -228,7 +228,7 @@ function getLanguageModel(provider: string, modelId: string) {
     if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
       throw new ApiError(503, 'AI_NOT_CONFIGURED', 'GOOGLE_GENERATIVE_AI_API_KEY is required for chat');
     }
-    return google('gemini-2.5-flash');
+    return google(modelId === 'gemini-2.5-flash-lite' ? modelId : 'gemini-2.5-flash-lite');
   }
   if (provider === 'groq') {
     if (!process.env.GROQ_API_KEY) {
