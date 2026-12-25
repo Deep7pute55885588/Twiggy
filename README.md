@@ -89,3 +89,7 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for service boundaries, data flow, and 
 ## Validation
 
 Run `npm test` and `npm run build`. GitHub Actions runs both plus the dependency audit on pushes and pull requests. Prisma schema generation and validation need a `DATABASE_URL`; code generation itself does not connect to the database.
+
+## Live evaluation record
+
+Twiggy was deployed on Railway and evaluated against the bundled 40-intent dataset on 25 December 2026. The verified first full report recorded 24/40 task successes (60%), 19 constraint violations, 3.825 average tool calls, 16,054 ms average latency, 354,462 input tokens, and 3,476 output tokens. The live rerun was affected by provider stream failures and should not be reported as a higher or successful score.

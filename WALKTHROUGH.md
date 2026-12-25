@@ -14,4 +14,8 @@ Run `npm run eval:agent` against a seeded database and a configured model provid
 
 ## Failure log and honesty
 
-No live model-backed intent evaluation has been run in this workspace: it has no configured database/provider credentials. Therefore there is not yet a real model-evaluation failure to report, and no success percentage or cost is claimed. After running the evaluator, replace this section with one failing intent's id, the observed violation from the generated JSON report, the code/test change made in response, and the rerun result. Do not use a unit-test result as if it were a live agent evaluation.
+The live Railway deployment completed a full 40-intent model-backed evaluation on 25 December 2026. It achieved **24/40 task successes (60%)**, with 19 violation instances and 16 failed intents. The model used `gemini-3.5-flash-lite`, averaged 3.825 tool calls per intent, and averaged 16,054 ms latency. Provider-reported token usage was 354,462 input and 3,476 output tokens; cost was unavailable because pricing variables were not configured.
+
+Example failure: intent 4, `"something nice"`, violated the ambiguous-request rule by adding items before asking the required clarifying question. The live system prompt was strengthened to prohibit tool calls for ambiguous requests and to require exactly one question.
+
+A later rerun progressed beyond many prompt-fix cases, but encountered live provider stream failures in intents 14, 29, and 30. Direct reproduction confirmed intent 14 now previews a dairy-safe ₹184 cart correctly, and intent 29 also returned a live chat stream. Intent 30 repeatedly returned `CHAT_FAILED` and could not be evaluated successfully in that rerun. These rerun interruptions are not converted into benchmark successes.
