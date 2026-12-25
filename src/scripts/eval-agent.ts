@@ -63,21 +63,49 @@ for (const intent of intents.slice(0, limit)) {
   const clearResponse = await fetch(`${baseUrl}/api/cart`, { method: 'DELETE', headers });
   await assertOk(clearResponse, `clear cart for intent ${intent.id}`);
 
-  const chatResponse = await fetch(`${baseUrl}/api/chat`, {
+  let chatResponse = await fetch(`${baseUrl}/api/chat`, {
     method: 'POST',
     headers,
     body: JSON.stringify({ message: intent.text }),
   });
+  if (!chatResponse.ok) {
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+    chatResponse = await fetch(`${baseUrl}/api/chat`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ message: intent.text }),
+    });
+  }
   if (!chatResponse.ok || !chatResponse.body) {
     const detail = await chatResponse.text();
     throw new Error(`Chat failed for intent ${intent.id} (${chatResponse.status}): ${detail}`);
   }
 
   let streamResult;
-  try {
-    streamResult = await readEventStream(chatResponse.body);
-  } catch (error) {
-    throw new Error(`Chat stream failed for intent ${intent.id}: ${String(error)}`);
+  let streamError: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      streamResult = await readEventStream(chatResponse.body);
+      streamError = undefined;
+      break;
+    } catch (error) {
+      streamError = error;
+      if (attempt === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 1_000));
+        chatResponse = await fetch(`${baseUrl}/api/chat`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ message: intent.text }),
+        });
+        if (!chatResponse.ok || !chatResponse.body) {
+          streamError = new Error(`retry returned ${chatResponse.status}`);
+          break;
+        }
+      }
+    }
+  }
+  if (!streamResult) {
+    throw new Error(`Chat stream failed for intent ${intent.id}: ${String(streamError)}`);
   }
   const cartResponse = await fetch(`${baseUrl}/api/cart`, { headers });
   await assertOk(cartResponse, `read cart for intent ${intent.id}`);

@@ -122,6 +122,7 @@ export function createChatRouter(
         'For price limits, search with maxPrice and only add dishes whose actual total stays within the limit.',
         'For allergy requests, only add dishes returned by get_menu or search_restaurants that are compatible with the user profile.',
         'For ordinary add-to-cart requests, search first, add compatible dishes, and report the cart clearly.',
+        'For quantity phrases like "for two" or "two", add that quantity of the closest compatible dish. If the exact dish is unavailable, offer and add the closest safe non-allergenic alternative.',
         'Always show the cart preview before placing an order and wait for an explicit user yes in a later message.',
         'When the user requests an order or a quantity of a dish, search for compatible dishes, add the requested quantity, call preview_order, show the exact preview total in INR (₹), and ask for confirmation. Never call place_order in the same user turn.',
         'A preview is not an order. After previewing, wait for a later explicit affirmative reply such as "yes" or "go ahead" before place_order.',
