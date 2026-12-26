@@ -2,6 +2,27 @@
 
 Twiggy Genie is a safe food-ordering assistant backed by Twiggy's restaurant and menu dataset.
 
+[GitHub repository](https://github.com/Deep7pute55885588/Twiggy)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Browser[React Genie] -->|REST + SSE| Express[Express service]
+  MCPClient[MCP client] -->|Streamable HTTP + bearer token| Express
+  Client[Commerce API client] -->|REST + bearer token| Express
+  Express --> Auth[Token authentication]
+  Auth --> Domain[Commerce and ordering rules]
+  Express --> Agent[AI SDK agent]
+  Agent --> Domain
+  Domain --> DB[(PostgreSQL via Prisma)]
+  Simulator[Order status simulator] --> DB
+  Dataset[Bundled source dataset] --> Seed[Seed script]
+  Seed --> DB
+```
+
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for trust boundaries, data model details, runtime/deployment, and known limits.
+
 ## Requirements
 
 - Node.js 22.18 or newer
